@@ -240,6 +240,23 @@ def supports_structured_output(model_name: str) -> bool:
 # For backward compatibility
 STRUCTURED_OUTPUT_MODELS = _STRUCTURED_OUTPUT_BASE_MODELS
 
+# Anthropic rejects custom sampling parameters on these models.
+_NO_TEMPERATURE_PREFIXES = (
+    "claude-opus-4-7",
+    AnthropicModels.CLAUDE_OPUS_48.value,
+    "claude-opus-5",
+    "claude-sonnet-5",
+    "claude-haiku-5",
+    "claude-fable-5",
+    "claude-mythos",
+)
+
+
+def supports_temperature(model_name: str) -> bool:
+    """Check whether to pass an explicit temperature to the model."""
+    return not model_name.startswith(_NO_TEMPERATURE_PREFIXES)
+
+
 # Models that only support temperature=1 (default); passing temperature=0 causes API errors.
 # GPT-5+ and reasoning models use an internal multi-step process and reject custom temperature.
 _TEMPERATURE_1_ONLY_PREFIXES = frozenset(
