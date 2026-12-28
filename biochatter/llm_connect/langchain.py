@@ -10,6 +10,7 @@ from biochatter._misc import pydantic_manual_validator
 from biochatter.llm_connect.available_models import (
     get_temperature_for_model,
     supports_structured_output,
+    supports_temperature,
     supports_tool_calling,
 )
 from biochatter.llm_connect.conversation import Conversation
@@ -95,16 +96,19 @@ class LangChainConversation(Conversation):
         self.user = user
 
         try:
-            temperature = get_temperature_for_model(self.model_name)
+            temperature_kwargs = {}
+            if supports_temperature(self.model_name):
+                temperature_kwargs["temperature"] = get_temperature_for_model(self.model_name)
+
             self.chat = init_chat_model(
                 model=self.model_name,
                 model_provider=self.model_provider,
-                temperature=temperature,
+                **temperature_kwargs,
             )
             self.ca_chat = init_chat_model(
                 model=self.model_name,
                 model_provider=self.model_provider,
-                temperature=temperature,
+                **temperature_kwargs,
             )
 
             # if binding happens here, tools will be available for all messages
